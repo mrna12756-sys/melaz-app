@@ -1,111 +1,188 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ملاذ</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#102b27,#1c4037);
- color:#fff;min-height:100vh;
- display:flex;justify-content:center;align-items:center;
- padding:15px
+ margin:0;
+ background:#f5f4ef;
+ color:#303b32;
+ font-family:Tahoma,Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
 }
 .app{
- width:100%;max-width:550px;height:90vh;
- background:#f8f5ed;color:#263b34;
- border-radius:24px;display:flex;flex-direction:column;
- overflow:hidden;box-shadow:0 10px 40px #0005
+ width:100%;
+ max-width:650px;
+ min-height:100vh;
+ display:flex;
+ flex-direction:column;
+ padding:22px 16px;
 }
 header{
- background:#244b40;color:#fff;text-align:center;
- padding:22px
+ text-align:center;
+ padding:35px 10px 25px;
 }
-header h1{margin:0 0 7px;font-size:30px}
-header p{margin:0;color:#d7e7dc;font-size:14px}
+h1{
+ font-size:34px;
+ font-weight:600;
+ margin:8px 0 12px;
+ color:#526c55;
+}
+.sub{
+ color:#788078;
+ font-size:14px;
+}
 #chat{
- flex:1;overflow-y:auto;padding:18px;
- display:flex;flex-direction:column;gap:13px
+ flex:1;
+ overflow-y:auto;
+ padding:12px 2px;
 }
 .msg{
- padding:12px 15px;border-radius:17px;
- max-width:85%;line-height:1.7;white-space:pre-wrap;
- overflow-wrap:anywhere
+ padding:13px 16px;
+ border-radius:17px;
+ margin:12px 0;
+ max-width:88%;
+ line-height:1.8;
+ white-space:pre-wrap;
 }
-.user{background:#dce9df;align-self:flex-start}
-.bot{background:#fff;align-self:flex-end}
-#status{font-size:12px;color:#64776d;padding:0 18px 8px}
-form{display:flex;gap:8px;padding:13px;background:#eeeae0}
+.user{
+ background:#dce8dc;
+ margin-right:auto;
+ border-bottom-left-radius:4px;
+}
+.bot{
+ background:white;
+ margin-left:auto;
+ border:1px solid #e9e9e1;
+ border-bottom-right-radius:4px;
+}
+form{
+ display:flex;
+ gap:8px;
+ padding:12px 0 18px;
+}
 input{
- flex:1;min-width:0;border:1px solid #ccd5cc;
- border-radius:14px;padding:13px;font-size:16px;outline:none
+ flex:1;
+ min-width:0;
+ border:1px solid #d8ded5;
+ border-radius:15px;
+ padding:15px;
+ font-size:16px;
+ background:white;
+ outline:none;
 }
 button{
- border:0;border-radius:14px;background:#244b40;
- color:white;padding:0 19px;font-size:16px;cursor:pointer
+ border:0;
+ border-radius:14px;
+ background:#607b62;
+ color:white;
+ padding:0 22px;
+ font-size:16px;
+ cursor:pointer;
 }
 button:disabled{opacity:.5}
+.note{
+ text-align:center;
+ color:#92988f;
+ font-size:11px;
+ padding-bottom:8px;
+}
 </style>
 </head>
+
 <body>
 <div class="app">
+
 <header>
-<h1>ملاذ 🌿</h1>
-<p>مساحة آمنة للكلام والسؤال والتفكير</p>
+<h1>ملاذ</h1>
+<div class="sub">مساحة آمنة للكلام والسؤال والتفكير</div>
 </header>
+
 <div id="chat">
-<div class="msg bot">أهلًا بيكي في ملاذ ❤️
-أنا هنا أسمعك وأساعدك. تحبي نبدأ بإيه؟</div>
+<div class="msg bot">
+أهلًا بيكي، أنا ملاذ. ابدئي كلامك، وأنا معاكي.
 </div>
-<div id="status">ملاذ في انتظار رسالتك</div>
+</div>
+
 <form id="form">
-<input id="message" placeholder="اكتبي رسالتك هنا..." autocomplete="off">
+<input id="message" placeholder="اكتبي اللي في بالك..." autocomplete="off">
 <button id="send" type="submit">إرسال</button>
 </form>
-</div>
-<script>
-const API="https://rapid-cherry-b1d0.mrna12756.workers.dev";
-const chat=document.getElementById("chat");
-const form=document.getElementById("form");
-const input=document.getElementById("message");
-const send=document.getElementById("send");
-const status=document.getElementById("status");
 
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
- chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
+<div class="note">ملاذ — مساحة للكلام والفهم</div>
+
+</div>
+
+<script>
+const API = "https://rapid-cherry-b1d0.mrna12756.workers.dev";
+
+let userId = localStorage.getItem("melaz_user_id");
+
+if (!userId) {
+  userId = "user-" + crypto.randomUUID();
+  localStorage.setItem("melaz_user_id", userId);
 }
 
-form.addEventListener("submit",async function(e){
- e.preventDefault();
- const message=input.value.trim();
- if(!message)return;
- addMessage(message,"user");
- input.value="";
- send.disabled=true;
- status.textContent="ملاذ بيفكر...";
- try{
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message})
-  });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||data.message||"حصل خطأ في الاتصال");
-  if(!data.reply)throw new Error("ملاذ لم يستقبل ردًا");
-  addMessage(data.reply,"bot");
-  status.textContent="ملاذ جاهز يسمعك";
- }catch(error){
-  addMessage("معلش، حصلت مشكلة: "+error.message,"bot");
-  status.textContent="تعذر الاتصال";
- }
- send.disabled=false;
- input.focus();
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = input.value.trim();
+  if (!message || send.disabled) return;
+
+  addMessage(message, "user");
+  input.value = "";
+
+  send.disabled = true;
+  send.textContent = "...";
+
+  const waiting = addMessage("ملاذ بيفكر...", "bot");
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message,
+        userId: userId
+      })
+    });
+
+    const data = await res.json();
+
+    waiting.textContent =
+      data.reply || data.error || "حصلت مشكلة، جربي تاني.";
+
+  } catch (error) {
+    waiting.textContent =
+      "مش قادر أتصل بالخدمة دلوقتي. جربي تاني.";
+  } finally {
+    send.disabled = false;
+    send.textContent = "إرسال";
+    input.focus();
+  }
 });
 </script>
 </body>

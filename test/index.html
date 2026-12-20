@@ -99,16 +99,6 @@ const input = document.getElementById("message");
 const send = document.getElementById("send");
 const statusEl = document.getElementById("status");
 
-async function api(payload) {
-  const response = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...payload, userId })
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || "حصل خطأ في الاتصال بالخدمة.");
-  return data;
-}
 function showWelcome() {
   chat.innerHTML = '<div class="welcome"><strong>أهلًا بيكي ❤️</strong>خدي راحتك واحكيلي… أنا معاكي.</div>';
 }

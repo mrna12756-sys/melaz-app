@@ -70,7 +70,6 @@ async function loadHistory() {
   input.disabled = true;
   statusEl.textContent = "برجع كلامنا القديم...";
   try {
-    // نقل سجل المحادثات القديم إلى قاعدة الاختبار، قراءةً فقط من المصدر.
     let migrationFailed = false;
     try { await api({ action: "migrate_legacy_history" }); }
     catch (_) { migrationFailed = true; }
